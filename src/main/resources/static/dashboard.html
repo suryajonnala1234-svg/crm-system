@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #1a1a2e, #16213e) !important;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #00d4ff !important;
+            letter-spacing: 1px;
+        }
+
+        .stat-card {
+            border: none;
+            border-radius: 16px;
+            padding: 1.5rem;
+            color: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: default;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-card.blue {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .stat-card.green {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+        }
+
+        .stat-card.orange {
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+        }
+
+        .stat-card.red {
+            background: linear-gradient(135deg, #eb3349, #f45c43);
+        }
+
+        .stat-card .icon {
+            font-size: 2.2rem;
+            opacity: 0.8;
+        }
+
+        .stat-card .number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-card .label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-modern {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+        }
+
+        .card-modern .card-header {
+            border-radius: 16px 16px 0 0 !important;
+            border: none;
+            font-weight: 600;
+        }
+
+        .badge-lead {
+            background: #6c63ff;
+            color: white;
+        }
+
+        .badge-active {
+            background: #11998e;
+            color: white;
+        }
+
+        .badge-prospect {
+            background: #f7971e;
+            color: white;
+        }
+
+        .badge-inactive {
+            background: #9e9e9e;
+            color: white;
+        }
+
+        .activity-item {
+            border-left: 4px solid #667eea;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 0 8px 8px 0;
+            transition: background 0.2s;
+        }
+
+        .activity-item:hover {
+            background: #e9ecef;
+        }
+
+        #adminLink {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="dashboard.html"><i class="bi bi-diagram-3-fill me-2"></i>CRM Pro</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link active" href="dashboard.html"><i
+                                class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="customers.html"><i
+                                class="bi bi-people me-1"></i>Customers</a></li>
+                    <li class="nav-item"><a class="nav-link" href="reports.html"><i
+                                class="bi bi-bar-chart-line me-1"></i>Reports</a></li>
+                    <li class="nav-item" id="adminLink"><a class="nav-link" href="users.html"><i
+                                class="bi bi-shield-lock me-1"></i>User Management</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge bg-secondary rounded-pill px-3 py-2" id="userDisplay"></span>
+                    <span class="badge rounded-pill px-3 py-2" id="roleDisplay"
+                        style="background:#00d4ff;color:#000;"></span>
+                    <button class="btn btn-outline-light btn-sm" onclick="logout()"><i
+                            class="bi bi-box-arrow-right me-1"></i>Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4 mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold mb-0">Welcome back, <span id="greetUser"></span>! 👋</h4>
+                <p class="text-muted mb-0">Here's what's happening in your CRM today.</p>
+            </div>
+        </div>
+
+        <!-- Stat Cards Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-card blue">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="label mb-2">Total Customers</div>
+                            <div class="number" id="statTotal">—</div>
+                        </div>
+                        <i class="bi bi-people-fill icon"></i>
+                    </div>
+                    <a href="customers.html" class="text-white small mt-2 d-block text-decoration-none opacity-75">View
+                        all →</a>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card green">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="label mb-2">Active Customers</div>
+                            <div class="number" id="statActive">—</div>
+                        </div>
+                        <i class="bi bi-person-check-fill icon"></i>
+                    </div>
+                    <div class="text-white small mt-2 opacity-75">Currently engaged</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card orange">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="label mb-2">Leads</div>
+                            <div class="number" id="statLeads">—</div>
+                        </div>
+                        <i class="bi bi-funnel-fill icon"></i>
+                    </div>
+                    <div class="text-white small mt-2 opacity-75">Awaiting conversion</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card red">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="label mb-2">Prospects</div>
+                            <div class="number" id="statProspect">—</div>
+                        </div>
+                        <i class="bi bi-bullseye icon"></i>
+                    </div>
+                    <div class="text-white small mt-2 opacity-75">In pipeline</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts + Recent Activity -->
+        <div class="row g-4">
+            <!-- Donut Chart: Customer Status -->
+            <div class="col-md-4">
+                <div class="card card-modern h-100">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="mb-0"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Customer Status Breakdown
+                        </h6>
+                    </div>
+                    <div class="card-body d-flex align-items-center justify-content-center">
+                        <canvas id="statusChart" height="220"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Interactions Feed -->
+            <div class="col-md-8">
+                <div class="card card-modern h-100">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0"><i class="bi bi-activity text-success me-2"></i>Recent Activity</h6>
+                        <a href="customers.html" class="btn btn-sm btn-outline-primary">Log Interaction</a>
+                    </div>
+                    <div class="card-body p-3" id="recentInteractionsList">
+                        <div class="text-center text-muted py-4">
+                            <div class="spinner-border spinner-border-sm me-2"></div>Loading...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) { window.location.href = 'login.html'; }
+
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (user) {
+            document.getElementById('userDisplay').innerText = '👤 ' + user.username;
+            document.getElementById('greetUser').innerText = user.username;
+            const isAdmin = user.roles && user.roles.includes('ROLE_ADMIN');
+            document.getElementById('roleDisplay').innerText = isAdmin ? '🛡 Admin' : '👷 Employee';
+            if (isAdmin) { document.getElementById('adminLink').style.display = 'block'; }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        async function loadStats() {
+            try {
+                const r = await fetch('/api/customers/stats', { headers: { 'Authorization': 'Bearer ' + token } });
+                if (r.ok) {
+                    const s = await r.json();
+                    document.getElementById('statTotal').innerText = s.total;
+                    document.getElementById('statActive').innerText = s.active;
+                    document.getElementById('statLeads').innerText = s.leads;
+                    document.getElementById('statProspect').innerText = s.prospect;
+
+                    // Donut chart
+                    new Chart(document.getElementById('statusChart'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Leads', 'Active', 'Prospect', 'Inactive'],
+                            datasets: [{
+                                data: [s.leads, s.active, s.prospect, s.inactive],
+                                backgroundColor: ['#6c63ff', '#11998e', '#f7971e', '#9e9e9e'],
+                                borderWidth: 3, borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            cutout: '65%',
+                            plugins: {
+                                legend: { position: 'bottom', labels: { padding: 15, font: { size: 12 } } }
+                            }
+                        }
+                    });
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadRecentInteractions() {
+            const container = document.getElementById('recentInteractionsList');
+            try {
+                const r = await fetch('/api/interactions/recent', { headers: { 'Authorization': 'Bearer ' + token } });
+                if (r.ok) {
+                    const items = await r.json();
+                    if (items.length === 0) {
+                        container.innerHTML = '<div class="text-center text-muted py-4"><i class="bi bi-inbox fs-2 d-block mb-2"></i>No interactions yet. Start by logging a call or meeting!</div>';
+                        return;
+                    }
+                    const colors = { CALL: '#0dcaf0', EMAIL: '#ffc107', MEETING: '#dc3545' };
+                    const icons = { CALL: 'bi-telephone-fill', EMAIL: 'bi-envelope-fill', MEETING: 'bi-calendar-event-fill' };
+                    container.innerHTML = items.map(i => {
+                        const date = new Date(i.interactionDate).toLocaleString();
+                        const color = colors[i.type] || '#888';
+                        const icon = icons[i.type] || 'bi-circle';
+                        return `<div class="activity-item" style="border-left-color:${color}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <span class="fw-semibold"><i class="bi ${icon} me-1" style="color:${color}"></i>${i.customerName}</span>
+                                    <p class="mb-0 text-muted small">${i.notes || 'No notes provided'}</p>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge rounded-pill" style="background:${color};color:${i.type === 'EMAIL' ? '#000' : '#fff'}">${i.type}</span>
+                                    <div class="text-muted small mt-1">${date}</div>
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+            } catch (e) {
+                container.innerHTML = '<div class="text-center text-danger py-4">Failed to load activity.</div>';
+            }
+        }
+
+        loadStats();
+        loadRecentInteractions();
+    </script>
+</body>
+
+</html>

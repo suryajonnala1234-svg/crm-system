@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM - Customers</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #1a1a2e, #16213e) !important;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #00d4ff !important;
+            letter-spacing: 1px;
+        }
+
+        .card-modern {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+        }
+
+        .table th {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #f8f9fa;
+            color: #666;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        .badge-status {
+            font-size: 0.72rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .status-LEAD {
+            background: #ede7f6;
+            color: #6c63ff;
+        }
+
+        .status-ACTIVE {
+            background: #e8f5e9;
+            color: #11998e;
+        }
+
+        .status-PROSPECT {
+            background: #fff3e0;
+            color: #f7971e;
+        }
+
+        .status-INACTIVE {
+            background: #f5f5f5;
+            color: #9e9e9e;
+        }
+
+        .search-bar {
+            border-radius: 30px;
+            padding-left: 40px;
+            border: 1.5px solid #dee2e6;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 25px;
+            padding: 8px 22px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .btn-add:hover {
+            opacity: 0.9;
+            color: white;
+        }
+
+        #adminLink {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="dashboard.html"><i class="bi bi-diagram-3-fill me-2"></i>CRM Pro</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="dashboard.html"><i
+                                class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="customers.html"><i
+                                class="bi bi-people me-1"></i>Customers</a></li>
+                    <li class="nav-item"><a class="nav-link" href="reports.html"><i
+                                class="bi bi-bar-chart-line me-1"></i>Reports</a></li>
+                    <li class="nav-item" id="adminLink"><a class="nav-link" href="users.html"><i
+                                class="bi bi-shield-lock me-1"></i>User Management</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge bg-secondary rounded-pill px-3 py-2" id="userDisplay"></span>
+                    <button class="btn btn-outline-light btn-sm" onclick="logout()"><i
+                            class="bi bi-box-arrow-right me-1"></i>Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4 mt-4">
+        <!-- Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <h4 class="fw-bold mb-0"><i class="bi bi-people-fill text-primary me-2"></i>Customer Management</h4>
+                <p class="text-muted mb-0 small">Manage your customer base, statuses and interactions</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-success btn-sm" onclick="exportCSV()"><i
+                        class="bi bi-download me-1"></i>Export CSV</button>
+                <button class="btn-add btn" onclick="openAddCustomerModal()"><i class="bi bi-plus-lg me-1"></i>Add
+                    Customer</button>
+            </div>
+        </div>
+
+        <!-- Filter + Search Bar -->
+        <div class="card card-modern mb-3 p-3">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <div class="position-relative">
+                        <i class="bi bi-search search-icon"></i>
+                        <input type="text" class="form-control search-bar" id="searchInput"
+                            placeholder="Search by name, email or company..." oninput="filterCustomers()">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="statusFilter" onchange="filterCustomers()">
+                        <option value="">All Statuses</option>
+                        <option value="LEAD">Lead</option>
+                        <option value="ACTIVE">Active</option>
+                        <option value="PROSPECT">Prospect</option>
+                        <option value="INACTIVE">Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-4 text-end text-muted small" id="countDisplay"></div>
+            </div>
+        </div>
+
+        <div id="alertBox" class="alert d-none mb-3"></div>
+
+        <!-- Customers Table -->
+        <div class="card card-modern">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="customersTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Company</th>
+                            <th>Status</th>
+                            <th>Notes</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customerTableBody">
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">
+                                <div class="spinner-border spinner-border-sm me-2"></div>Loading customers...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Customer Modal -->
+    <div class="modal fade" id="customerModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header"
+                    style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;border-radius: 12px 12px 0 0">
+                    <h5 class="modal-title fw-bold" id="customerModalTitle">Add Customer</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="customerForm">
+                        <input type="hidden" id="customerId">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">First Name *</label>
+                                <input type="text" class="form-control" id="firstName" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Last Name *</label>
+                                <input type="text" class="form-control" id="lastName" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Email *</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Phone</label>
+                                <input type="text" class="form-control" id="phone">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Company</label>
+                                <input type="text" class="form-control" id="company">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Status</label>
+                                <select class="form-select" id="status">
+                                    <option value="LEAD">Lead</option>
+                                    <option value="PROSPECT">Prospect</option>
+                                    <option value="ACTIVE">Active</option>
+                                    <option value="INACTIVE">Inactive</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Notes</label>
+                                <textarea class="form-control" id="notes" rows="2"
+                                    placeholder="Any additional notes..."></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4"
+                        data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn rounded-pill px-4 text-white fw-semibold"
+                        style="background:linear-gradient(135deg,#667eea,#764ba2)" onclick="saveCustomer()">
+                        <i class="bi bi-check-lg me-1"></i>Save Customer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactions Modal -->
+    <div class="modal fade" id="interactionsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header bg-success text-white" style="border-radius: 12px 12px 0 0">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-chat-dots-fill me-2"></i>Interactions — <span
+                            id="interactionCustomerName"></span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="card border-0 bg-light rounded-3 mb-4 p-3">
+                        <h6 class="fw-semibold mb-3"><i class="bi bi-plus-circle me-1 text-success"></i>Log New
+                            Interaction</h6>
+                        <form id="interactionForm" class="row g-2 align-items-end">
+                            <input type="hidden" id="interactionCustomerId">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Type *</label>
+                                <select class="form-select" id="interactionType" required>
+                                    <option value="" disabled selected>Select</option>
+                                    <option value="CALL">📞 Call</option>
+                                    <option value="EMAIL">📧 Email</option>
+                                    <option value="MEETING">🤝 Meeting</option>
+                                </select>
+                            </div>
+                            <div class="col-md-7">
+                                <label class="form-label small fw-semibold">Notes</label>
+                                <input type="text" class="form-control" id="interactionNotes"
+                                    placeholder="e.g. Discussed new contract terms...">
+                            </div>
+                            <div class="col-md-2">
+                                <button type="button" class="btn btn-success w-100"
+                                    onclick="saveInteraction()">Add</button>
+                            </div>
+                        </form>
+                    </div>
+                    <h6 class="fw-semibold text-muted mb-3">Interaction History</h6>
+                    <div id="interactionsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) { window.location.href = 'login.html'; }
+
+        const user = JSON.parse(localStorage.getItem('user'));
+        const isAdmin = user && user.roles && user.roles.includes('ROLE_ADMIN');
+        if (user) {
+            document.getElementById('userDisplay').innerText = '👤 ' + user.username;
+            if (isAdmin) document.getElementById('adminLink').style.display = 'block';
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        const API = '/api/customers';
+        const API_INTERACTIONS = '/api/interactions';
+        const customerModal = new bootstrap.Modal(document.getElementById('customerModal'));
+        const interactionsModal = new bootstrap.Modal(document.getElementById('interactionsModal'));
+        let allCustomers = [];
+
+        loadCustomers();
+
+        async function loadCustomers() {
+            try {
+                const r = await fetch(API, { headers: { 'Authorization': 'Bearer ' + token } });
+                if (r.ok) {
+                    allCustomers = await r.json();
+                    renderTable(allCustomers);
+                } else if (r.status === 401) { logout(); }
+            } catch (e) { showAlert('Failed to load customers.', 'danger'); }
+        }
+
+        function renderTable(customers) {
+            document.getElementById('countDisplay').innerText = `Showing ${customers.length} customer(s)`;
+            if (customers.length === 0) {
+                document.getElementById('customerTableBody').innerHTML =
+                    '<tr><td colspan="8" class="text-center py-5 text-muted"><i class="bi bi-inbox fs-1 d-block mb-2"></i>No customers found.</td></tr>';
+                return;
+            }
+            document.getElementById('customerTableBody').innerHTML = customers.map(c => {
+                const status = c.status || 'LEAD';
+                const del = isAdmin ? `<button class="btn btn-sm btn-outline-danger" onclick="deleteCustomer(${c.id})" title="Delete"><i class="bi bi-trash"></i></button>` : '';
+                return `<tr>
+                    <td class="text-muted small">${c.id}</td>
+                    <td><div class="fw-semibold">${c.firstName} ${c.lastName}</div></td>
+                    <td><a href="mailto:${c.email}" class="text-decoration-none">${c.email}</a></td>
+                    <td>${c.phone || '—'}</td>
+                    <td>${c.company || '—'}</td>
+                    <td><span class="badge-status status-${status}">${status}</span></td>
+                    <td class="text-muted small" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${c.notes || ''}">${c.notes || '—'}</td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <button class="btn btn-sm btn-outline-success" onclick="openInteractionsModal(${c.id}, '${c.firstName} ${c.lastName}')" title="Interactions"><i class="bi bi-chat-dots"></i></button>
+                            <button class="btn btn-sm btn-outline-primary" onclick="openEditCustomerModal(${c.id})" title="Edit"><i class="bi bi-pencil"></i></button>
+                            ${del}
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function filterCustomers() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const status = document.getElementById('statusFilter').value;
+            const filtered = allCustomers.filter(c => {
+                const matchQ = !q || `${c.firstName} ${c.lastName} ${c.email} ${c.company || ''}`.toLowerCase().includes(q);
+                const matchStatus = !status || c.status === status;
+                return matchQ && matchStatus;
+            });
+            renderTable(filtered);
+        }
+
+        function exportCSV() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const status = document.getElementById('statusFilter').value;
+            const filtered = allCustomers.filter(c => {
+                const matchQ = !q || `${c.firstName} ${c.lastName} ${c.email} ${c.company || ''}`.toLowerCase().includes(q);
+                const matchStatus = !status || c.status === status;
+                return matchQ && matchStatus;
+            });
+            const headers = ['ID', 'First Name', 'Last Name', 'Email', 'Phone', 'Company', 'Status', 'Notes', 'Created At'];
+            const rows = filtered.map(c => [c.id, c.firstName, c.lastName, c.email, c.phone || '', c.company || '', c.status || 'LEAD', (c.notes || '').replace(/,/g, ';'), c.createdAt || '']);
+            const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'customers.csv'; a.click();
+        }
+
+        function openAddCustomerModal() {
+            document.getElementById('customerModalTitle').innerText = 'Add Customer';
+            document.getElementById('customerForm').reset();
+            document.getElementById('customerId').value = '';
+            customerModal.show();
+        }
+
+        async function saveCustomer() {
+            const id = document.getElementById('customerId').value;
+            const data = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                company: document.getElementById('company').value,
+                status: document.getElementById('status').value,
+                notes: document.getElementById('notes').value
+            };
+            const url = id ? `${API}/${id}` : API;
+            const method = id ? 'PUT' : 'POST';
+            try {
+                const r = await fetch(url, {
+                    method, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify(data)
+                });
+                const result = await r.json();
+                if (r.ok) {
+                    customerModal.hide();
+                    loadCustomers();
+                    showAlert(result.message, 'success');
+                } else {
+                    alert(result.message || 'Error occurred');
+                }
+            } catch (e) { alert('Server error'); }
+        }
+
+        async function openEditCustomerModal(id) {
+            try {
+                const r = await fetch(`${API}/${id}`, { headers: { 'Authorization': 'Bearer ' + token } });
+                if (r.ok) {
+                    const c = await r.json();
+                    document.getElementById('customerModalTitle').innerText = 'Edit Customer';
+                    document.getElementById('customerId').value = c.id;
+                    document.getElementById('firstName').value = c.firstName;
+                    document.getElementById('lastName').value = c.lastName;
+                    document.getElementById('email').value = c.email;
+                    document.getElementById('phone').value = c.phone || '';
+                    document.getElementById('company').value = c.company || '';
+                    document.getElementById('status').value = c.status || 'LEAD';
+                    document.getElementById('notes').value = c.notes || '';
+                    customerModal.show();
+                }
+            } catch (e) { showAlert('Failed to load customer.', 'danger'); }
+        }
+
+        async function deleteCustomer(id) {
+            if (confirm('Are you sure you want to delete this customer and all their interactions?')) {
+                const r = await fetch(`${API}/${id}`, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + token } });
+                if (r.ok) { loadCustomers(); showAlert('Customer deleted.', 'success'); }
+                else {
+                    const e = await r.json();
+                    showAlert(e.message || 'Failed to delete.', 'danger');
+                }
+            }
+        }
+
+        function openInteractionsModal(customerId, customerName) {
+            document.getElementById('interactionCustomerId').value = customerId;
+            document.getElementById('interactionCustomerName').innerText = customerName;
+            document.getElementById('interactionForm').reset();
+            loadInteractions(customerId);
+            interactionsModal.show();
+        }
+
+        async function loadInteractions(customerId) {
+            const el = document.getElementById('interactionsList');
+            el.innerHTML = '<div class="text-center text-muted py-3"><div class="spinner-border spinner-border-sm"></div></div>';
+            try {
+                const r = await fetch(`${API_INTERACTIONS}/customer/${customerId}`, { headers: { 'Authorization': 'Bearer ' + token } });
+                if (r.ok) {
+                    const items = await r.json();
+                    if (items.length === 0) {
+                        el.innerHTML = '<div class="text-center text-muted py-3"><i class="bi bi-inbox fs-2 d-block mb-1"></i>No interactions yet.</div>';
+                        return;
+                    }
+                    const colors = { CALL: '#0dcaf0', EMAIL: '#ffc107', MEETING: '#dc3545' };
+                    el.innerHTML = items.map(i => {
+                        const date = new Date(i.interactionDate).toLocaleString();
+                        const color = colors[i.type] || '#888';
+                        return `<div class="d-flex justify-content-between align-items-start p-3 mb-2 rounded-3 bg-light border-start border-4" style="border-color:${color}!important">
+                            <div>
+                                <span class="badge rounded-pill me-2" style="background:${color};color:${i.type === 'EMAIL' ? '#000' : '#fff'}">${i.type}</span>
+                                <span class="text-dark">${i.notes || '—'}</span>
+                            </div>
+                            <small class="text-muted text-nowrap ms-3">${date}</small>
+                        </div>`;
+                    }).join('');
+                }
+            } catch (e) { el.innerHTML = '<div class="text-danger text-center">Failed to load.</div>'; }
+        }
+
+        async function saveInteraction() {
+            const customerId = document.getElementById('interactionCustomerId').value;
+            const type = document.getElementById('interactionType').value;
+            const notes = document.getElementById('interactionNotes').value;
+            if (!type) { alert('Please select an interaction type.'); return; }
+            try {
+                const r = await fetch(API_INTERACTIONS, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ customerId, type, notes })
+                });
+                if (r.ok) { document.getElementById('interactionForm').reset(); loadInteractions(customerId); }
+                else { const e = await r.json(); alert(e.message || 'Failed'); }
+            } catch (e) { alert('Server error'); }
+        }
+
+        function showAlert(message, type) {
+            const a = document.getElementById('alertBox');
+            a.className = `alert alert-${type} d-block`;
+            a.innerText = message;
+            setTimeout(() => { a.className = 'alert d-none'; }, 3000);
+        }
+    </script>
+</body>
+
+</html>
