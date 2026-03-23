@@ -2,7 +2,7 @@
 
 A full-stack Customer Relationship Management (CRM) web application built using **Java Spring Boot**, **Spring Security (JWT)**, and **MySQL**. It features a modern, responsive Glassmorphism frontend using **Bootstrap 5** and **Chart.js** for real-time analytics.
 
-![App Screenshot](https://via.placeholder.com/800x400.png?text=Enterprise+CRM+Dashboard) <!-- Add your own screenshot later! -->
+
 
 ## ✨ Key Features
 
